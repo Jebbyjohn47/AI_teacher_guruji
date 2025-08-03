@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Guruji - Upload & Select Book</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1>Guruji - Upload Your Books</h1>
+
+  <section>
+    <h2>Upload a Book (PDF)</h2>
+    <input type="file" id="pdfUpload" accept="application/pdf" />
+    <button id="uploadBtn">Upload</button>
+    <p id="uploadStatus"></p>
+  </section>
+
+  <section>
+    <h2>Available Books</h2>
+    <ul id="bookList"></ul>
+  </section>
+
+  <script>
+    const uploadBtn = document.getElementById("uploadBtn");
+    const pdfUpload = document.getElementById("pdfUpload");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const bookList = document.getElementById("bookList");
+
+    const backendURL = "http://localhost:8000";
+
+    // Fetch and display book list
+    async function fetchBooks() {
+      const res = await fetch(`${backendURL}/books`);
+      const data = await res.json();
+      bookList.innerHTML = "";
+      data.books.forEach(book => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `chat.html?book=${encodeURIComponent(book)}`;
+        link.textContent = book;
+        li.appendChild(link);
+        bookList.appendChild(li);
+      });
+    }
+
+    uploadBtn.onclick = async () => {
+      if (pdfUpload.files.length === 0) {
+        alert("Please select a PDF to upload.");
+        return;
+      }
+      const file = pdfUpload.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch(`${backendURL}/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const result = await res.json();
+        uploadStatus.textContent = result.message || "Upload complete!";
+        fetchBooks();
+      } catch (e) {
+        uploadStatus.textContent = "Upload failed.";
+      }
+    };
+
+    // Initial load
+    fetchBooks();
+  </script>
+</body>
+</html>

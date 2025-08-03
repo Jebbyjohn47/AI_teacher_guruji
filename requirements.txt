@@ -1,0 +1,10 @@
+fastapi~=0.116.1
+uvicorn[standard]~=0.35.0
+python-multipart         # For handling file uploads (if needed)
+python-dotenv~=0.21.0
+pymupdf                 # PDF text extraction (fitz)
+openai~=1.97.1
+chromadb                # Vector database
+langchain~=0.3.27
+langchain-core~=0.3.72
+pydantic~=2.8.2
